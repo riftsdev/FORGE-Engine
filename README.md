@@ -1,37 +1,61 @@
-# FORGE Engine · v0.2
+# FORGE Engine · v0.3 — Game Development
 
-Editor de cenas e modelagem 3D integrado para PC e celular.
+Editor de cenas, modelagem 3D e prototipagem de jogos para PC e celular.
+
+**[Abrir FORGE Engine](https://riftsdev.github.io/FORGE-Engine/)**
 
 ## Executar
+Em Settings > Pages, selecione Deploy from a branch, main e /(root), depois Save. No PC também é possível executar `python -m http.server 8000` na pasta e abrir http://localhost:8000. Requer WebGL 2 e internet para carregar Three.js 0.170.0 e Rapier 0.18.0 via CDN.
 
-Em Settings > Pages, selecione Deploy from a branch, main e /(root), depois Save. Após a publicação, abra https://riftsdev.github.io/FORGE-Engine/.
+## Modelagem (V0.1–V0.2)
+- Primitivas, transformações, hierarquia, câmera orbital, materiais, duplicação e exclusão.
+- Vértices, arestas, regiões coplanares, extrusão, exclusão de faces, subdivisão linear ×4, espelhamento e simetria X.
+- Contagem de geometria, vistas, desfazer/refazer, salvamento local, importação/exportação JSON e GLB.
 
-No PC, também é possível clonar o projeto, executar `python -m http.server 8000` na pasta e acessar http://localhost:8000. O navegador precisa de WebGL 2 e internet para carregar Three.js 0.170.0 via CDN.
+## Game Development (V0.3)
+- Runtime modular em runtime.js, com Rapier WebAssembly carregado ao pressionar Play.
+- Corpos estáticos, dinâmicos e jogador cinemático com controlador de personagem.
+- Colisores caixa, esfera, cápsula e malha estática; massa, atrito, elasticidade.
+- Gravidade, velocidade e salto configuráveis.
+- Câmeras primeira pessoa, terceira pessoa e orbital. Teclado, toque e gamepad padrão.
+- Personagem cápsula, terreno ondulado com colisor de malha e pista de teste.
+- Configuração de luz solar, ambiente e cor do céu.
+- Scripts FORGE persistidos no JSON e interpretados sem executar JavaScript arbitrário.
 
-## Funcionalidades
-- Câmera orbital, seleção, hierarquia e gizmos de transformação.
-- Primitivas: cubo, esfera, cilindro, plano.
-- Edição de vértices, arestas e regiões coplanares por coordenadas locais; extrusão de região com distância configurável, exclusão de faces, subdivisão ×4, espelhamento e edição simétrica no eixo X.
-- Visualização de malha, contagem de vértices/arestas/triângulos e vistas de frente, topo, lado e perspectiva.
-- Atalhos 1/2/3/4 para modos, Ctrl/Cmd+Z para desfazer, Ctrl/Cmd+Shift+Z para refazer.
-- Material por cor, duplicação, exclusão, desfazer e refazer.
-- Salvamento local, importação/exportação JSON e GLB.
-- Play/Stop: movimento WASD ou touch, salto e gravidade com chão Y=0.
-- Contador de FPS e painéis retráteis no celular.
+## Scripts
+Cada linha contém um comando com três números. Exemplos:
+```
+# Em um objeto estático: girar 45 graus/s
+spin 0 45 0
+```
+```
+# Em um objeto estático: deslocar 1 m/s em X
+move 1 0 0
+```
+```
+# Em um objeto dinâmico: força contínua
+push 0 12 0
+```
+Limites: 32 comandos, valores entre -100 e 100, 4.000 caracteres.
 
 ## Teste manual
-1. Crie um cubo, selecione e transforme-o.
-2. Em Vértices, selecione um ponto e altere X/Y/Z no inspetor.
-3. Em Arestas, toque em uma aresta e altere a coordenada de seu centro. Em Faces, selecione o lado plano do cubo e use Extrudar.
-4. Use Subdividir ×4 (um cubo de 12 triângulos passa a 48) e teste simetria X.
-4. Salve, reabra, exporte GLB e importe novamente.
-5. Atribua Jogador ao cubo e pressione Play; use WASD e Espaço ou botões touch. Stop restaura a cena.
+1. Abra a engine e confirme a versão 0.3.
+2. Em Cena/Hierarquia, pressione Cena teste e confirme. A pista é adicionada ao projeto sem excluir os objetos anteriores; o novo jogador assume o controle.
+3. Pressione Play; movimente com WASD, setas, botões touch ou analógico esquerdo. Espaço/A (botão inferior) pula. Arraste a tela ou use o analógico direito para olhar.
+4. Teste a parede, queda da caixa, alternância de câmera e Stop (restaura a cena).
+5. Teste os componentes, um script de rotação e o salvamento JSON.
+6. Teste a modelagem da V0.2 novamente.
 
 ## Limitações
-Versão experimental: ainda não há scripts de jogo, colisões entre objetos, rigging, editor UV, animações, exportação de jogos, PWA offline ou instaladores nativos. A edição usa triângulos com agrupamento por posição e seleção coplanar; não é uma malha de quads/n-gons nativa. A subdivisão é linear, não suaviza. Operações topológicas recriam posições, normais e UV primária (se existente), não preservam outros atributos; UV das laterais extrudadas é provisório. Limite de 50.000 triângulos por edição. Modelos GLB complexos podem ser transformados como grupos; a edição de vértices é voltada a malhas simples. Salvamento local sujeito às cotas do navegador. Testes reais no iPhone 13 e PCs antigos ainda pendentes.
+- V0.3 experimental. Sintaxe JS e validação de scripts/componentes verificadas; execução real do Rapier e compatibilidade/FPS em dispositivos ainda não confirmadas.
+- Colisores primitivos aproximam os limites da malha; colisor de triângulos apenas em objetos estáticos. Sem física de veículos, animação, multiplayer ou exportação de jogos.
+- Câmera terceira pessoa ainda sem prevenção de atravessar paredes. Personagem é uma cápsula, não um modelo animado.
+- Terreno inicial procedural editável por vértices, ainda sem pincéis ou escavação física.
+- Scripts são linguagem de comandos limitada, não JavaScript completo.
+- Modelagem triangular por agrupamento de posição; subdivisão linear, limite de 50.000 triângulos. Operações topológicas preservam UV primária quando existente, mas não outros atributos; UV de laterais provisório. Modelos complexos podem ser transformados como grupos.
+- Sem PWA offline ou instalador nativo; salvamento local sujeito a cotas.
 
 ## Roadmap
-- V0.2: topologia, arestas, subdivisão e simetria (implementadas, em teste).
-- V0.3: física Rapier, componentes, scripts.
-- V0.4: timeline e animações.
-- V0.5: terrenos, editor de HUD e recursos.
+- V0.4: animações, timeline, rigging.
+- V0.5: terrenos avançados, HUD, recursos.
+- V1.0: exportação e distribuição de jogos.
