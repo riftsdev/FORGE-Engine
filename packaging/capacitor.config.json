@@ -1,0 +1,8 @@
+{
+  "appId": "com.riftsdev.forgeengine",
+  "appName": "FORGE Engine",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  }
+}
