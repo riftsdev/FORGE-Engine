@@ -1,0 +1,90 @@
+name: FORGE native builds
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['index.html', 'runtime.js', 'packaging/**', '.github/workflows/native-builds.yml']
+permissions:
+  contents: read
+concurrency:
+  group: forge-native-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: packaging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build:windows
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FORGE-Windows-x64
+          path: packaging/release/*.exe
+          if-no-files-found: error
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    defaults:
+      run:
+        working-directory: packaging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build:web
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: chmod +x android/gradlew && cd android && ./gradlew assembleDebug --no-daemon
+      - run: mkdir -p release && cp android/app/build/outputs/apk/debug/app-debug.apk release/FORGE-Engine-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FORGE-Android-APK
+          path: packaging/release/FORGE-Engine-debug.apk
+          if-no-files-found: error
+  ios:
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    defaults:
+      run:
+        working-directory: packaging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run build:web
+      - run: npx cap add ios
+      - run: npx cap sync ios
+      - run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/ios-build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+      - run: |
+          mkdir -p release Payload
+          cp -R ios-build/Build/Products/Release-iphoneos/App.app Payload/
+          test -f Payload/App.app/Info.plist
+          /usr/bin/ditto -c -k --keepParent Payload release/FORGE-Engine-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FORGE-iOS-unsigned-IPA
+          path: packaging/release/FORGE-Engine-unsigned.ipa
+          if-no-files-found: error
